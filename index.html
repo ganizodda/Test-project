@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест — санҷиши дониш</title>
+<style>
+:root{--bg:#eef1fb;--card:#fff;--text:#171a2e;--muted:#626884;--line:#dde1f0;--accent:#5b4cf0;--ok:#12834a;--bad:#c92a3b}
+:root[data-theme="dark"]{--bg:#0f1120;--card:#1a1d31;--text:#eef0ff;--muted:#a0a6c6;--line:#2e3251;--accent:#7c6cff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s}
+body.correct{background:#12a35a}
+body.wrong{background:#d93445}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.logo{font-size:20px;font-weight:800}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);padding:6px;border-radius:16px;margin-bottom:16px}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--accent);color:#fff}
+button:hover{filter:brightness(1.08)}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.danger{background:var(--bad)}
+nav button{background:transparent;color:var(--muted)}
+nav button.active{background:var(--accent);color:#fff}
+#themeBtn{background:var(--card);color:var(--text)}
+.card{background:var(--card);border-radius:20px;padding:22px;margin-bottom:14px;box-shadow:0 10px 30px rgba(20,20,60,.12)}
+h2{font-size:20px;margin-bottom:12px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--text);outline:0}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:90px;resize:vertical}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.row button{flex:1 1 140px}
+.item{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
+.item .row button{flex:0 0 auto;padding:8px 14px;font-size:14px}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 18px}
+.bar div{height:100%;background:var(--accent);transition:width .3s}
+.question{font-size:22px;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px}
+.result{border-radius:14px;padding:16px;margin-top:16px;color:#fff;overflow-wrap:anywhere;white-space:pre-wrap}
+.result.ok{background:var(--ok)}
+.result.no{background:var(--bad)}
+.score{font-size:56px;font-weight:800;color:var(--accent);text-align:center}
+.center{text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🎓 Санҷиши дониш</div>
+    <button id="themeBtn" type="button"></button>
+  </header>
+  <nav>
+    <button id="tabUser" type="button">👤 Юзер</button>
+    <button id="tabAdmin" type="button">🛠 Админ</button>
+  </nav>
+
+  <main id="user">
+    <section class="card center" id="start">
+      <h2>Хуш омадед! 👋</h2>
+      <p id="startInfo" class="muted"></p>
+      <div class="row"><button id="startBtn" type="button">▶ Оғози тест</button></div>
+    </section>
+
+    <section class="card hidden" id="quiz">
+      <div class="muted" id="progress"></div>
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="question" id="qText"></div>
+      <form id="answerForm" autocomplete="off">
+        <input id="answer" placeholder="Ҷавоби худро нависед..." aria-label="Ҷавоб">
+        <div class="row"><button id="checkBtn">✔ Санҷидан</button></div>
+      </form>
+      <div id="result" class="result hidden" aria-live="polite"></div>
+      <div class="row"><button id="nextBtn" type="button" class="hidden">Саволи навбатӣ ➜</button></div>
+    </section>
+
+    <section class="card center hidden" id="finish">
+      <h2>🏁 Тест ба охир расид</h2>
+      <div class="score" id="score"></div>
+      <p id="scoreText"></p>
+      <div class="row"><button id="againBtn" type="button">🔁 Аз нав</button></div>
+    </section>
+  </main>
+
+  <main id="admin" class="hidden">
+    <section class="card" id="login">
+      <h2>🔒 Даромадан ба панели админ</h2>
+      <form id="loginForm">
+        <label for="pass">Парол</label>
+        <input id="pass" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <div class="row"><button id="eyeBtn" type="button" class="ghost">👁 Нишон додани парол</button></div>
+        <div class="row"><button>Даромадан</button></div>
+        <p class="muted" id="loginError"></p>
+      </form>
+    </section>
+
+    <div id="panel" class="hidden">
+      <section class="card">
+        <h2 id="formTitle">➕ Саволи нав</h2>
+        <form id="addForm" autocomplete="off">
+          <label for="newQ">Савол ё масъала</label>
+          <textarea id="newQ" required></textarea>
+          <label for="newA">Ҷавоби дуруст</label>
+          <input id="newA" required>
+          <p class="muted">Агар якчанд ҷавоб дуруст бошад, бо аломати | ҷудо кунед. Мисол: 5 | панҷ</p>
+          <div class="row">
+            <button id="saveBtn">Илова кардан</button>
+            <button id="cancelBtn" type="button" class="ghost hidden">Бекор кардан</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <h2>📋 Саволҳо (<span id="count">0</span>)</h2>
+        <div id="list"></div>
+        <div class="row">
+          <button id="exportBtn" type="button" class="ghost">⬇ Нигоҳ доштан дар файл</button>
+          <button id="importBtn" type="button" class="ghost">⬆ Боргирӣ аз файл</button>
+        </div>
+        <input id="file" type="file" accept=".json,application/json" class="hidden">
+      </section>
+      <div class="row"><button id="logoutBtn" type="button" class="ghost">Баромадан</button></div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ПАРОЛИ АДМИН — инҷо иваз кунед
+const ADMIN_PASSWORD = "admin123";
+
+const $ = id => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle("hidden", !on);
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); return true; } catch(e) { return false; } }
+};
+const valid = x => x && typeof x.q === "string" && typeof x.a === "string" && x.q.trim() && x.a.split("|").some(s => s.trim());
+
+let tests = [];
+try { const d = JSON.parse(store.get("tests") || "[]"); if (Array.isArray(d)) tests = d.filter(valid); } catch(e) {}
+let queue = [], pos = 0, points = 0, answered = false, editing = -1;
+
+/* Режими рӯз ва шаб */
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $("themeBtn").textContent = t === "dark" ? "☀️ Рӯз" : "🌙 Шаб";
+  store.set("theme", t);
+}
+setTheme(store.get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+/* Панелҳо */
+function openTab(name){
+  show("user", name === "user");
+  show("admin", name === "admin");
+  $("tabUser").classList.toggle("active", name === "user");
+  $("tabAdmin").classList.toggle("active", name === "admin");
+  if (name === "user") resetQuiz(); else document.body.className = "";
+}
+$("tabUser").onclick = () => openTab("user");
+$("tabAdmin").onclick = () => openTab("admin");
+
+/* ЮЗЕР */
+function resetQuiz(){
+  document.body.className = "";
+  show("start", true); show("quiz", false); show("finish", false);
+  $("startInfo").textContent = tests.length
+    ? "Шумораи саволҳо: " + tests.length
+    : "Ҳоло савол нест. Админ бояд савол илова кунад.";
+  show("startBtn", tests.length > 0);
+}
+function shuffle(arr){
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function startQuiz(){
+  queue = shuffle([...tests]); pos = 0; points = 0;
+  show("start", false); show("finish", false); show("quiz", true);
+  showQuestion();
+}
+function showQuestion(){
+  answered = false;
+  document.body.className = "";
+  $("progress").textContent = "Саволи " + (pos + 1) + " аз " + queue.length;
+  $("barFill").style.width = (pos / queue.length * 100) + "%";
+  $("qText").textContent = queue[pos].q;
+  $("answer").value = ""; $("answer").readOnly = false;
+  show("result", false); show("nextBtn", false); show("checkBtn", true);
+  $("answer").focus();
+}
+/* Ҳарфи калон/хурд, фосилаи зиёдатӣ ва ҳарфҳои тоҷикӣ фарқ намекунанд */
+function normalize(s){
+  const map = {"ё":"е","ӣ":"и","й":"и","ӯ":"у","қ":"к","ғ":"г","ҳ":"х","ҷ":"ч","ъ":""};
+  return s.normalize("NFC").toLowerCase()
+    .replace(/[ёӣйӯқғҳҷъ]/g, c => map[c])
+    .replace(/(\d),(\d)/g, "$1.$2")
+    .replace(/\s+/g, " ").trim()
+    .replace(/\.+$/, "").trim();
+}
+$("answerForm").onsubmit = e => {
+  e.preventDefault();
+  const mine = normalize($("answer").value);
+  if (answered || !mine) return;
+  answered = true;
+  const right = queue[pos].a.split("|").map(s => s.trim()).filter(Boolean);
+  const ok = right.some(a => normalize(a) === mine);
+  if (ok) points++;
+  document.body.className = ok ? "correct" : "wrong";
+  $("result").className = "result " + (ok ? "ok" : "no");
+  $("result").textContent = ok ? "✅ Дуруст! Офарин!" : "❌ Хато!\nҶавоби дуруст: " + right.join(" ё ");
+  $("answer").readOnly = true;
+  show("checkBtn", false); show("nextBtn", true);
+  $("barFill").style.width = ((pos + 1) / queue.length * 100) + "%";
+  $("nextBtn").textContent = pos + 1 < queue.length ? "Саволи навбатӣ ➜" : "Дидани натиҷа 🏁";
+  $("nextBtn").focus();
+};
+$("nextBtn").onclick = () => {
+  pos++;
+  if (pos < queue.length) return showQuestion();
+  document.body.className = "";
+  show("quiz", false); show("finish", true);
+  $("score").textContent = Math.round(points / queue.length * 100) + "%";
+  $("scoreText").textContent = "Ҷавобҳои дуруст: " + points + " аз " + queue.length;
+};
+$("startBtn").onclick = startQuiz;
+$("againBtn").onclick = startQuiz;
+
+/* АДМИН */
+$("loginForm").onsubmit = e => {
+  e.preventDefault();
+  if ($("pass").value.trim().toLowerCase() !== ADMIN_PASSWORD.toLowerCase()) { $("loginError").textContent = "❌ Парол нодуруст аст"; return; }
+  $("pass").value = ""; $("loginError").textContent = "";
+  show("login", false); show("panel", true);
+  renderList();
+};
+$("eyeBtn").onclick = () => { $("pass").type = $("pass").type === "password" ? "text" : "password"; };
+$("logoutBtn").onclick = () => { show("panel", false); show("login", true); resetForm(); };
+
+function save(){
+  if (!store.set("tests", JSON.stringify(tests)))
+    alert("Браузер маълумотро нигоҳ дошта натавонист. Тугмаи «Нигоҳ доштан дар файл»-ро пахш кунед.");
+  renderList();
+}
+function resetForm(){
+  editing = -1; $("addForm").reset();
+  $("formTitle").textContent = "➕ Саволи нав";
+  $("saveBtn").textContent = "Илова кардан";
+  show("cancelBtn", false);
+}
+function makeButton(text, cls, fn){
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = text; b.className = cls; b.onclick = fn;
+  return b;
+}
+function renderList(){
+  $("count").textContent = tests.length;
+  $("list").textContent = tests.length ? "" : "Ҳоло савол нест.";
+  tests.forEach((t, i) => {
+    const item = document.createElement("div"), q = document.createElement("strong"),
+          a = document.createElement("div"), row = document.createElement("div");
+    item.className = "item"; a.className = "muted"; row.className = "row";
+    q.textContent = (i + 1) + ". " + t.q;
+    a.textContent = "Ҷавоб: " + t.a;
+    row.append(
+      makeButton("✏️ Тағйир", "ghost", () => {
+        editing = i; $("newQ").value = t.q; $("newA").value = t.a;
+        $("formTitle").textContent = "✏️ Тағйири савол";
+        $("saveBtn").textContent = "Нигоҳ доштан";
+        show("cancelBtn", true); $("newQ").focus();
+      }),
+      makeButton("🗑 Нест", "danger", () => {
+        if (confirm("Ин савол нест карда шавад?")) { tests.splice(i, 1); resetForm(); save(); }
+      })
+    );
+    item.append(q, a, row);
+    $("list").append(item);
+  });
+}
+$("addForm").onsubmit = e => {
+  e.preventDefault();
+  const t = { q: $("newQ").value.trim(), a: $("newA").value.trim() };
+  if (!valid(t) || !t.a.split("|").some(s => normalize(s))) { alert("Савол ва ҷавобро пур кунед."); return; }
+  if (editing >= 0) tests[editing] = t; else tests.push(t);
+  resetForm(); save();
+};
+$("cancelBtn").onclick = resetForm;
+$("exportBtn").onclick = () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([JSON.stringify(tests, null, 2)], {type: "application/json"}));
+  link.download = "savolho.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$("importBtn").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  try {
+    const data = JSON.parse(await $("file").files[0].text());
+    if (!Array.isArray(data) || !data.length || !data.every(valid)) throw new Error();
+    if (!tests.length || confirm("Саволҳои ҳозира бо саволҳои файл иваз шаванд?")) {
+      tests = data; resetForm(); save();
+    }
+  } catch(e) { alert("Файл нодуруст аст."); }
+  $("file").value = "";
+};
+
+openTab("user");
+</script>
+</body>
+</html>
